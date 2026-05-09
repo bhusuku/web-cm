@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Code Maestro - Web CM Prototype</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🎮</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-primary:#FAFAFA;
+  --bg-secondary:#F2F4F8;
+  --bg-card:#FFFFFF;
+  --bg-surface:#F5F6FA;
+  --border:#E2E4EA;
+  --text:#0F1219;
+  --text-muted:#5C5F69;
+  --gold:#F5A800;
+  --gold-light:#FCBC16;
+  --orange:#F57A3F;
+  --violet:#6848D1;
+  --violet-light:#A78BF5;
+  --magenta:#B0308C;
+  --blue:#206BCE;
+  --red:#E72D53;
+  --green:#22A864;
+  --shadow-sm:0 2px 8px rgba(15,18,25,0.06);
+  --shadow-md:0 8px 24px rgba(15,18,25,0.08);
+  --shadow-lg:0 16px 40px rgba(15,18,25,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Montserrat',Arial,sans-serif;
+  background:var(--bg-primary);
+  color:var(--text);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,h5,h6{font-family:'Inter',Arial,sans-serif;font-weight:700;line-height:1.2}
+button{font-family:inherit;cursor:pointer;border:none;outline:none}
+input,textarea{font-family:inherit;outline:none;border:none}
+
+/* TOP NAV */
+.nav{
+  position:fixed;top:0;left:0;right:0;height:64px;
+  background:rgba(255,255,255,0.85);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--text);text-decoration:none;transition:opacity .15s ease}
+.logo:hover{opacity:0.75}
+.logo svg{height:26px;width:auto;display:block}
+.nav-meta{font-size:12px;color:var(--text-muted);display:flex;gap:20px;align-items:center}
+.nav-step{padding:4px 10px;border:1px solid var(--border);border-radius:999px;font-size:11px;color:var(--text-muted)}
+.nav-step.active{border-color:var(--gold);color:var(--gold)}
+
+/* PROGRESS BAR */
+.progress{
+  position:fixed;top:64px;left:0;right:0;height:3px;background:rgba(15,18,25,0.06);z-index:99;
+}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--violet) 0%,var(--gold) 100%);
+  width:0%;transition:width .5s ease;
+}
+
+/* GLOBAL BACK BUTTON */
+.global-back{
+  position:fixed;top:78px;left:24px;z-index:98;
+  display:flex;align-items:center;gap:6px;
+  padding:7px 14px 7px 10px;
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:999px;color:var(--text-muted);font-size:13px;
+  cursor:pointer;box-shadow:var(--shadow-sm);
+  transition:all .15s ease;font-family:'Inter';font-weight:500;
+}
+.global-back:hover{color:var(--text);border-color:var(--gold);background:var(--bg-card)}
+.global-back .arrow{font-size:15px;line-height:1;transition:transform .15s ease}
+.global-back:hover .arrow{transform:translateX(-2px)}
+.global-back.hidden{display:none}
+
+/* MAIN CONTAINER */
+.app{padding-top:80px;min-height:100vh}
+.screen{display:none;animation:fadeIn .35s ease;padding:40px 32px}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.container{max-width:1320px;margin:0 auto}
+.container-narrow{max-width:760px;margin:0 auto}
+
+/* SCREEN 0 - START FORK */
+.fork-hero{text-align:center;margin-bottom:48px}
+.fork-hero h1{font-size:44px;letter-spacing:-1px;margin-bottom:14px}
+.fork-hero h1 .accent{
+  background:linear-gradient(90deg,#4A9EFF 0%,#9B4DCA 50%,#E72D53 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.fork-hero p{font-size:17px;color:var(--text-muted);max-width:600px;margin:0 auto;line-height:1.6}
+
+.fork-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px}
+.fork-card{
+  background:var(--bg-card);border-radius:20px;padding:26px 28px 24px;
+  border:2px solid var(--border);cursor:pointer;box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;min-height:460px;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.fork-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.fork-card.web:hover{border-color:var(--gold)}
+.fork-card.desktop:hover{border-color:var(--violet)}
+.fork-card.templates:hover{border-color:var(--orange)}
+.fork-card.disabled{cursor:not-allowed;opacity:0.78;background:var(--bg-secondary)}
+.fork-card.disabled:hover{transform:none;box-shadow:var(--shadow-sm);border-color:var(--border)}
+.coming-soon{
+  display:inline-block;padding:3px 10px;background:var(--bg-surface);border:1px dashed var(--orange);
+  color:var(--orange);font-size:10px;font-weight:700;letter-spacing:0.5px;
+  border-radius:999px;margin-left:8px;text-transform:uppercase;
+}
+.fork-badge{
+  display:inline-block;padding:5px 12px;border-radius:999px;
+  font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;
+  margin-bottom:18px;align-self:flex-start;
+}
+.fork-card.web .fork-badge{background:var(--gold);color:#000}
+.fork-card.desktop .fork-badge{background:var(--violet);color:#fff}
+.fork-card.templates .fork-badge{background:var(--orange);color:#fff}
+.fork-card h2{font-size:23px;margin-bottom:12px;letter-spacing:-0.4px;line-height:1.25;min-height:58px}
+.fork-card .lead{color:var(--text);font-size:13.5px;line-height:1.55;margin-bottom:16px;font-weight:500;min-height:65px}
+.fork-card .lead b{font-weight:700}
+.fork-list{list-style:none;margin-bottom:18px;flex:1}
+.fork-list li{
+  font-size:13px;color:#2C2F3A;font-weight:500;
+  padding:6px 0 6px 24px;position:relative;line-height:1.5;
+}
+.fork-list li b{color:var(--text);font-weight:700}
+.fork-list li::before{
+  content:'';position:absolute;left:0;top:13px;
+  width:14px;height:14px;border-radius:50%;
+}
+.fork-card.web .fork-list li::before{background:var(--gold)}
+.fork-card.desktop .fork-list li::before{background:var(--violet)}
+.fork-card.templates .fork-list li::before{background:var(--orange)}
+.fork-list li::after{
+  content:'✓';position:absolute;left:3px;top:8px;font-size:11px;font-weight:700;color:#000;
+}
+.fork-card.desktop .fork-list li::after{color:var(--text)}
+.fork-fineprint{font-size:11.5px;color:#4A4D58;line-height:1.5;margin-bottom:16px;font-style:italic}
+
+/* Real customer case callout (on Web card) */
+.case-callout{
+  background:linear-gradient(135deg, rgba(245,168,0,0.10) 0%, rgba(245,168,0,0.04) 100%);
+  border:1px solid rgba(245,168,0,0.35);border-radius:12px;
+  padding:12px 14px;margin-bottom:18px;position:relative;
+}
+.case-callout-head{
+  display:flex;align-items:center;gap:8px;margin-bottom:6px;
+  font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;
+  color:#B57A00;font-family:'Inter';
+}
+.case-callout-head .case-icon{
+  width:18px;height:18px;border-radius:50%;background:var(--gold);
+  display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#000;font-weight:700;
+}
+.case-callout-quote{
+  font-size:12.5px;color:#1F222B;line-height:1.55;font-style:italic;
+}
+.case-callout-quote b{color:var(--text);font-style:normal;font-weight:700}
+.fork-cta{
+  width:100%;padding:14px;border-radius:12px;font-weight:700;font-size:15px;
+  font-family:'Inter';transition:transform .15s ease,filter .15s ease;
+}
+.fork-cta:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.fork-card.web .fork-cta{background:linear-gradient(90deg,var(--gold) 0%,var(--gold-light) 100%);color:#000}
+.fork-card.desktop .fork-cta{background:linear-gradient(90deg,var(--violet-light) 0%,var(--violet) 100%);color:#fff}
+.fork-card.templates .fork-cta{background:linear-gradient(90deg,var(--orange) 0%,#FFA169 100%);color:#fff}
+.fork-card.disabled .fork-cta{background:var(--bg-surface);color:var(--text-muted);cursor:not-allowed;border:1px dashed var(--border)}
+.fork-card.disabled .fork-cta:hover{filter:none;transform:none}
+.fork-foot{text-align:center;color:var(--text-muted);font-size:13px}
+.fork-foot a{color:var(--gold);text-decoration:none;cursor:pointer}
+
+/* SCREEN 1 - HERO + REFERENCE */
+.hero{text-align:center;margin-bottom:36px}
+.hero h1{font-size:48px;letter-spacing:-1.5px;margin-bottom:14px}
+.hero h1 .accent{color:var(--gold)}
+.hero p{font-size:17px;color:var(--text-muted);max-width:560px;margin:0 auto}
+.dropzone{
+  background:var(--bg-card);border:2px dashed var(--border);
+  border-radius:20px;padding:48px;text-align:center;box-shadow:var(--shadow-sm);
+  transition:border-color .2s ease,background .2s ease;cursor:pointer;
+}
+.dropzone:hover,.dropzone.dragover{border-color:var(--gold);background:rgba(245,168,0,0.06)}
+.dropzone-icon{font-size:48px;margin-bottom:14px}
+.dropzone h3{font-size:20px;margin-bottom:8px}
+.dropzone p{color:var(--text-muted);font-size:14px}
+.input-tabs{display:flex;gap:8px;margin:24px 0 16px;flex-wrap:wrap;justify-content:center}
+.tab{
+  padding:10px 18px;background:var(--bg-surface);border:1px solid var(--border);
+  border-radius:999px;color:var(--text-muted);font-size:13px;cursor:pointer;
+  transition:all .15s ease;
+}
+.tab.active{background:var(--gold);color:#000;border-color:var(--gold);font-weight:600}
+.tab:hover:not(.active){border-color:var(--gold);color:var(--gold)}
+.input-area{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:14px;
+  padding:18px;margin-bottom:20px;box-shadow:var(--shadow-sm);
+}
+.input-area input,.input-area textarea{
+  width:100%;background:transparent;color:var(--text);font-size:15px;
+}
+.input-area textarea{min-height:90px;resize:vertical}
+.thumbnails{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.thumb{
+  width:60px;height:60px;background:var(--bg-surface);border:1px solid var(--border);
+  border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--text-muted);
+}
+.btn-row{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}
+.btn-back{
+  padding:12px 22px;background:transparent;border:1px solid var(--border);
+  color:var(--text-muted);border-radius:10px;font-size:14px;
+}
+.btn-back:hover{border-color:var(--text-muted);color:var(--text)}
+.btn-primary{
+  padding:14px 32px;background:linear-gradient(90deg,var(--gold) 0%,var(--gold-light) 100%);
+  color:#000;border-radius:10px;font-weight:700;font-size:15px;font-family:'Inter';
+  transition:transform .15s ease,filter .15s ease;
+}
+.btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+
+/* SCREEN 2 - QUESTIONS */
+.q-step{text-align:center;margin-bottom:30px}
+.q-step h2{font-size:32px;letter-spacing:-0.5px;margin-bottom:10px}
+.q-step p{color:var(--text-muted);font-size:14px}
+.q-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.q-grid.three{grid-template-columns:repeat(3,1fr)}
+.q-option{
+  padding:18px 20px;background:var(--bg-card);border:1.5px solid var(--border);
+  border-radius:12px;cursor:pointer;text-align:left;color:var(--text);box-shadow:var(--shadow-sm);
+  transition:all .15s ease;font-size:15px;display:flex;align-items:center;gap:12px;
+}
+.q-option:hover{border-color:var(--gold);background:rgba(245,168,0,0.05)}
+.q-option.selected{border-color:var(--gold);background:rgba(245,168,0,0.12)}
+.q-option-emoji{font-size:22px}
+.q-counter{
+  text-align:center;color:var(--text-muted);font-size:12px;
+  margin-bottom:18px;letter-spacing:1px;text-transform:uppercase;
+}
+
+/* SCREEN 3 - GENERATION */
+.gen-wrap{text-align:center;padding:40px 0}
+.gen-spinner{
+  width:120px;height:120px;margin:0 auto 32px;position:relative;
+}
+.gen-spinner-ring{
+  position:absolute;inset:0;border-radius:50%;
+  border:4px solid transparent;border-top-color:var(--gold);
+  animation:spin 1.4s cubic-bezier(.5,.1,.5,.9) infinite;
+}
+.gen-spinner-ring:nth-child(2){
+  inset:10px;border-top-color:transparent;border-right-color:var(--violet);
+  animation-duration:1.8s;animation-direction:reverse;
+}
+.gen-spinner-ring:nth-child(3){
+  inset:24px;border-top-color:transparent;border-bottom-color:var(--orange);
+  animation-duration:1.1s;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gen-wrap h2{font-size:28px;margin-bottom:10px}
+.gen-current{font-size:15px;color:var(--gold);margin-bottom:32px;height:22px}
+.gen-steps{
+  max-width:480px;margin:0 auto;text-align:left;
+  background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:8px;
+  box-shadow:var(--shadow-md);
+}
+.gen-step{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 18px;border-radius:10px;
+}
+.gen-step-icon{
+  width:24px;height:24px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-size:12px;background:var(--bg-surface);color:var(--text-muted);
+  border:1.5px solid var(--border);
+}
+.gen-step.active .gen-step-icon{
+  background:var(--gold);color:#000;border-color:var(--gold);
+  animation:pulse 1.2s infinite;
+}
+.gen-step.done .gen-step-icon{background:var(--green);color:#fff;border-color:var(--green)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,168,0,0.5)}50%{box-shadow:0 0 0 8px rgba(245,168,0,0)}}
+.gen-step-label{font-size:14px;color:var(--text-muted)}
+.gen-step.active .gen-step-label,.gen-step.done .gen-step-label{color:var(--text)}
+
+/* SCREEN 4 - PREVIEW */
+.preview-head{text-align:center;margin-bottom:24px}
+.preview-head h2{font-size:32px;margin-bottom:8px}
+.preview-head h2 .accent{color:var(--gold)}
+.preview-head p{color:var(--text-muted);font-size:14px}
+.theme-row{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin-top:14px;flex-wrap:wrap;
+}
+.theme-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;background:var(--bg-card);border:1px solid var(--border);
+  border-radius:999px;font-size:12px;color:var(--text-muted);cursor:pointer;
+  transition:all .15s ease;
+}
+.theme-pill:hover{border-color:var(--gold);color:var(--text)}
+.theme-pill.active{border-color:var(--gold);background:rgba(245,168,0,0.08);color:var(--text);font-weight:600}
+.theme-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.theme-note{
+  font-size:11px;color:var(--text-muted);margin-top:8px;font-style:italic;
+}
+.theme-note b{color:var(--text);font-style:normal}
+
+/* EXTRACTED FROM REFERENCE */
+.extracted{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:14px;
+  padding:16px 20px;max-width:760px;margin:14px auto 0;box-shadow:var(--shadow-sm);
+}
+.extracted-head{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  margin-bottom:14px;text-align:center;
+}
+.extracted-source{
+  display:inline-flex;align-items:center;gap:10px;
+  color:var(--text);font-weight:700;font-family:'Inter';
+}
+.extracted-source .source-icon{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(245,168,0,0.18) 0%,rgba(245,168,0,0.06) 100%);
+  border:1px solid rgba(245,168,0,0.3);
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+}
+.extracted-source-text{
+  font-size:15px;letter-spacing:-0.2px;
+}
+.extracted-source-sub{
+  font-size:12px;color:var(--text-muted);font-weight:500;font-family:'Montserrat';
+}
+.extracted-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:8px;
+}
+.extracted-item{
+  background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;
+  padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  min-height:96px;
+}
+.extracted-thumb{
+  width:100%;aspect-ratio:9/16;background:#0d1020;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  position:relative;
+}
+.extracted-thumb.icon-thumb{aspect-ratio:1/1;background:transparent}
+.extracted-thumb.swatch-thumb{aspect-ratio:1/1;background:transparent;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:2px}
+.extracted-thumb svg{width:100%;height:100%;display:block}
+.extracted-thumb .swatch-cell{border-radius:3px}
+.extracted-name{
+  font-size:10px;color:var(--text-muted);text-align:center;line-height:1.3;
+  font-weight:500;
+}
+.extracted-name b{color:var(--text);font-weight:600}
+.extracted-note{
+  margin-top:10px;font-size:11px;color:var(--text-muted);font-style:italic;
+  text-align:center;line-height:1.5;
+}
+.extracted-note b{color:var(--text);font-style:normal}
+
+@media(max-width:880px){
+  .extracted-grid{grid-template-columns:repeat(2,1fr)}
+}
+.preview-grid{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+.preview-game{
+  background:var(--bg-card);border-radius:20px;padding:24px;
+  border:1px solid var(--border);box-shadow:var(--shadow-md);
+}
+.game-canvas-wrap{
+  position:relative;background:#0d1020;border-radius:14px;overflow:hidden;
+  aspect-ratio:9/16;max-width:340px;margin:0 auto;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,0.04),0 8px 24px rgba(15,18,25,0.18);
+}
+#gameCanvas{display:block;width:100%;height:100%}
+.game-overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:rgba(5,7,15,0.85);text-align:center;padding:20px;
+}
+.game-overlay.hidden{display:none}
+.game-overlay h3{font-size:22px;margin-bottom:8px;color:var(--gold-light)}
+.game-overlay p{color:rgba(250,250,250,0.7);font-size:13px;margin-bottom:18px}
+.game-overlay button{
+  padding:11px 24px;background:var(--gold);color:#000;border-radius:999px;
+  font-weight:700;font-family:'Inter';font-size:14px;
+}
+.game-stats{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 16px;margin-top:16px;background:var(--bg-surface);border-radius:10px;
+}
+.game-stats span{font-size:13px;color:var(--text-muted)}
+.game-stats span b{color:var(--gold);font-family:'Inter';margin-right:4px}
+.preview-actions{display:flex;flex-direction:column;gap:10px}
+.action-card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:14px;
+  padding:16px 18px;cursor:pointer;transition:all .15s ease;box-shadow:var(--shadow-sm);
+  display:flex;align-items:center;gap:14px;
+}
+.action-card:hover{border-color:var(--gold);box-shadow:var(--shadow-md)}
+.action-card.locked{cursor:pointer}
+.action-card.locked:hover{border-color:var(--violet)}
+.action-icon{
+  width:38px;height:38px;border-radius:10px;background:var(--bg-surface);
+  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+}
+.action-card.locked .action-icon{background:rgba(104,72,209,0.12)}
+.action-text{flex:1;min-width:0}
+.action-text h4{font-size:14px;margin-bottom:3px;display:flex;align-items:center;gap:6px}
+.action-text p{font-size:12px;color:var(--text-muted);line-height:1.4}
+.lock-badge{
+  background:var(--violet);color:#fff;font-size:10px;
+  padding:2px 8px;border-radius:999px;font-weight:600;
+}
+.disclaimer{
+  font-size:12px;color:var(--text-muted);text-align:center;
+  background:var(--bg-surface);border:1px solid var(--border);
+  padding:12px 16px;border-radius:10px;
+  margin-top:20px;line-height:1.5;
+}
+.disclaimer b{color:var(--text)}
+
+/* SCREEN 5 - SIGNUP */
+.signup-wrap{max-width:480px;margin:0 auto;text-align:center}
+.signup-wrap h2{font-size:30px;margin-bottom:10px;letter-spacing:-0.5px}
+.signup-wrap h2 .accent{color:var(--gold)}
+.signup-wrap > p{color:var(--text-muted);font-size:15px;margin-bottom:28px}
+.signup-card{
+  background:var(--bg-card);border-radius:18px;padding:28px;border:1px solid var(--border);
+  text-align:left;box-shadow:var(--shadow-md);
+}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;letter-spacing:.3px}
+.field input{
+  width:100%;background:var(--bg-surface);border:1px solid var(--border);
+  padding:12px 14px;border-radius:10px;color:var(--text);font-size:14px;
+}
+.field input:focus{border-color:var(--gold)}
+.signup-btn{
+  width:100%;padding:14px;background:linear-gradient(90deg,var(--gold) 0%,var(--gold-light) 100%);
+  color:#000;border-radius:10px;font-weight:700;font-family:'Inter';font-size:15px;margin-top:10px;
+}
+.signup-or{
+  text-align:center;margin:18px 0;color:var(--text-muted);font-size:12px;position:relative;
+}
+.signup-or::before,.signup-or::after{
+  content:'';position:absolute;top:50%;width:38%;height:1px;background:var(--border);
+}
+.signup-or::before{left:0}.signup-or::after{right:0}
+.oauth-btn{
+  width:100%;padding:12px;background:var(--bg-surface);border:1px solid var(--border);
+  color:var(--text);border-radius:10px;font-size:14px;display:flex;align-items:center;
+  justify-content:center;gap:10px;
+}
+.oauth-btn:hover{border-color:var(--gold)}
+.benefits{
+  margin-top:24px;padding:18px;background:var(--bg-surface);border:1px solid var(--border);border-radius:12px;
+}
+.benefits h4{font-size:13px;color:var(--gold);margin-bottom:10px;letter-spacing:.5px;text-transform:uppercase}
+.benefits ul{list-style:none}
+.benefits li{font-size:13px;color:var(--text);padding:5px 0 5px 22px;position:relative;line-height:1.5}
+.benefits li::before{content:'✓';position:absolute;left:4px;top:5px;color:var(--gold);font-weight:700}
+
+/* SCREEN 6 - WELCOME */
+.welcome-wrap{max-width:560px;margin:0 auto;text-align:center}
+.welcome-icon{font-size:64px;margin-bottom:18px}
+.welcome-wrap h2{font-size:32px;margin-bottom:14px;letter-spacing:-0.5px}
+.welcome-wrap h2 .accent{color:var(--gold)}
+.welcome-wrap > p{color:var(--text-muted);font-size:15px;margin-bottom:28px;line-height:1.6}
+.welcome-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.welcome-action{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:14px;
+  padding:18px;text-align:left;box-shadow:var(--shadow-sm);
+}
+.welcome-action h4{font-size:14px;margin-bottom:6px}
+.welcome-action p{font-size:12px;color:var(--text-muted)}
+.welcome-action button{
+  margin-top:10px;padding:9px 16px;background:var(--violet);color:#fff;
+  border-radius:8px;font-size:12px;font-family:'Inter';font-weight:600;
+}
+
+/* SCREEN DESKTOP - DOWNLOAD STUB */
+.desktop-wrap{max-width:600px;margin:0 auto;text-align:center}
+.desktop-wrap h2{font-size:34px;margin-bottom:12px;letter-spacing:-0.5px}
+.desktop-wrap h2 .accent{color:var(--violet-light)}
+.desktop-wrap > p{color:var(--text-muted);font-size:15px;margin-bottom:28px}
+.desktop-os{display:flex;gap:12px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+.desktop-os button{
+  padding:14px 26px;background:var(--bg-card);border:1.5px solid var(--border);box-shadow:var(--shadow-sm);
+  border-radius:12px;color:var(--text);font-size:14px;font-family:'Inter';
+  display:flex;align-items:center;gap:10px;
+}
+.desktop-os button:hover{border-color:var(--violet)}
+.desktop-os button.primary{background:linear-gradient(90deg,var(--violet-light) 0%,var(--violet) 100%);border-color:var(--violet);color:#fff}
+.desktop-features{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:32px;text-align:left;
+}
+.desktop-feature{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:var(--shadow-sm);
+}
+.desktop-feature h4{font-size:14px;margin-bottom:6px;color:var(--gold)}
+.desktop-feature p{font-size:12px;color:var(--text-muted);line-height:1.5}
+
+/* RESPONSIVE */
+@media(max-width:1020px){
+  .fork-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:880px){
+  .fork-grid{grid-template-columns:1fr}
+  .preview-grid{grid-template-columns:1fr}
+  .q-grid,.q-grid.three{grid-template-columns:1fr}
+  .welcome-actions{grid-template-columns:1fr}
+  .desktop-features{grid-template-columns:1fr}
+  .hero h1,.fork-hero h1{font-size:32px}
+}
+
+/* DEBUG NAV */
+.debug{
+  position:fixed;bottom:16px;right:16px;
+  background:rgba(255,255,255,0.95);backdrop-filter:blur(8px);
+  border:1px solid var(--border);border-radius:12px;padding:10px;box-shadow:var(--shadow-md);
+  display:flex;gap:6px;flex-wrap:wrap;max-width:300px;z-index:200;
+}
+.debug button{
+  padding:6px 10px;background:var(--bg-surface);color:var(--text-muted);
+  border:1px solid var(--border);border-radius:6px;font-size:11px;
+}
+.debug button:hover{color:var(--text);border-color:var(--gold);background:var(--bg-card)}
+.debug-label{
+  font-size:10px;color:var(--text-muted);width:100%;
+  letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px;
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="logo" onclick="goTo(0)" aria-label="Code Maestro - на главную">
+    <svg viewBox="0 0 284 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M238.821 31.3097V39.992H284V51.3116H227.358V20.0018H272.537V31.3214H238.81L238.821 31.3097ZM227.358 0H284V11.3196H227.358V0ZM214.123 25.65C214.123 10.1526 206.95 0 186.482 0H151.548V11.3196H186.482C198.631 11.3196 201.987 15.6257 201.987 25.7783C201.987 35.9309 198.43 39.992 186.482 39.992H163V20.0018H151.538V51.3116H186.471C206.927 51.3116 214.111 41.159 214.111 25.6616L214.123 25.65ZM110.672 11.3079C122.82 11.3079 126.176 15.614 126.176 25.7666C126.176 35.9193 122.619 39.9803 110.672 39.9803H96.7389C84.7913 39.9803 81.2342 35.9193 81.2342 25.7666C81.2342 15.614 84.6022 11.3079 96.7389 11.3079C99.1497 11.3079 108.261 11.3079 110.672 11.3079ZM138.314 25.65C138.314 10.1526 131.139 0 110.672 0H96.7389C76.2708 0 69.0975 10.1526 69.0975 25.65C69.0975 41.1473 76.2708 51.2999 96.7389 51.2999H110.672C131.128 51.2999 138.314 41.1473 138.314 25.65ZM0 25.65C0 10.1526 7.17329 0 27.6414 0H57.5518V11.3196H27.6414C15.4929 11.3196 12.1367 15.6257 12.1367 25.7783C12.1367 35.9309 15.6938 39.992 27.6414 39.992H57.5518V51.3116H27.6414C7.18511 51.3116 0 41.159 0 25.6616V25.65Z" fill="currentColor"/>
+      <path d="M72.7623 89.335H63.9589V84.2729H70.7981L65.8639 73.2449L56.2441 95.5058H49.5351L62.6692 66.7003H69.0587L82.2756 95.5058H75.5666L72.7623 89.335ZM253.443 78.4998C253.727 76.6919 254.332 75.0166 255.243 73.4739C256.58 71.208 258.426 69.4363 260.781 68.1467C263.135 66.857 265.785 66.2183 268.719 66.2183C271.653 66.2183 274.292 66.857 276.635 68.1467C278.978 69.4363 280.824 71.208 282.173 73.4739C283.095 75.0166 283.7 76.6919 283.996 78.4998H277.262C277.073 77.7284 276.789 77.0052 276.422 76.3303C275.653 74.9322 274.6 73.8354 273.251 73.0641C271.902 72.2807 270.399 71.895 268.731 71.895C267.062 71.895 265.548 72.2807 264.211 73.0641C262.862 73.8475 261.809 74.9322 261.04 76.3303C260.673 77.0052 260.39 77.7284 260.201 78.4998H253.443ZM268.719 96C265.785 96 263.135 95.3492 260.781 94.0716C258.426 92.782 256.58 91.0103 255.243 88.7444C254.332 87.1896 253.727 85.5023 253.443 83.6944H260.176C260.365 84.4778 260.649 85.201 261.028 85.8879C261.797 87.286 262.85 88.3828 264.199 89.1542C265.548 89.9376 267.051 90.3233 268.719 90.3233C270.387 90.3233 271.902 89.9376 273.239 89.1542C274.588 88.3708 275.641 87.286 276.41 85.8879C276.789 85.201 277.073 84.4778 277.262 83.6944H283.996C283.7 85.5143 283.095 87.2017 282.173 88.7444C280.824 91.0103 278.978 92.782 276.635 94.0716C274.292 95.3612 271.653 96 268.719 96ZM187.749 77.3186V95.5058H181.207V77.3186H187.749ZM181.207 72.136H170.474V66.7003H198.47V72.136H181.194H181.207ZM136.623 71.5575C136.776 71.2441 136.954 70.9308 137.143 70.6295C138.031 69.2675 139.367 68.1949 141.165 67.3994C142.964 66.6039 145.141 66.2062 147.732 66.2062C149.542 66.2062 151.306 66.4231 153.021 66.8691C154.749 67.303 156.253 67.9418 157.542 68.7613L155.518 73.8234C152.903 72.3168 150.288 71.5575 147.685 71.5575H136.611H136.623ZM146.762 96C144.526 96 142.36 95.6866 140.278 95.072C138.195 94.4573 136.515 93.6498 135.249 92.6615L137.473 87.6356C138.68 88.5395 140.125 89.2626 141.793 89.8171C143.462 90.3715 145.129 90.6366 146.797 90.6366C148.655 90.6366 150.028 90.3594 150.915 89.793C151.802 89.2265 152.252 88.4792 152.252 87.5512C152.252 86.8642 151.992 86.2977 151.459 85.8397C150.939 85.3817 150.264 85.0202 149.436 84.755C148.62 84.4778 147.507 84.1765 146.099 83.8511C143.946 83.3328 142.183 82.8025 140.81 82.2842C139.438 81.766 138.256 80.9223 137.273 79.7773C136.575 78.9578 136.124 77.9453 135.923 76.728H143.295C143.449 76.8365 143.626 76.945 143.827 77.0414C144.833 77.5235 146.384 77.9936 148.455 78.4636C150.609 78.9819 152.37 79.5122 153.743 80.0304C155.116 80.5487 156.299 81.3803 157.281 82.5012C158.263 83.6221 158.76 85.1527 158.76 87.0691C158.76 88.7203 158.31 90.2148 157.411 91.5767C156.512 92.9387 155.151 94.0113 153.353 94.8068C151.542 95.6023 149.353 96 146.762 96ZM95.1848 72.0517V66.7003H119.229V72.0517H95.1848ZM119.18 90.1545V95.5058H95.1848V78.5721H117.489V83.7547H101.693V90.1545H119.18ZM20.6876 92.4566H17.7413L9.45859 78.5841V95.4938H3.31754V66.6883H8.73683L19.3269 84.5863L29.7513 66.6883H35.1232V68.1708C30.1772 76.499 25.6572 83.9595 20.6994 92.4445L20.6876 92.4566ZM29.0532 95.5058V88.431L35.1469 78.1502L35.1942 95.5058H29.0532ZM233.116 95.5058L227.662 87.4789H222.383V82.1758H226.974C228.938 82.1758 230.441 81.7298 231.459 80.862C232.476 79.9822 232.997 78.7529 232.997 77.1619C232.997 75.571 232.488 74.2934 231.459 73.4377C230.441 72.5699 228.926 72.136 226.974 72.136H217.697V95.5179H211.155V66.7124H227.341C229.849 66.7124 232.028 67.1463 233.862 67.99C235.708 68.8336 237.126 70.0509 238.12 71.6178C239.114 73.1846 239.611 75.0286 239.611 77.174C239.611 79.3193 239.102 81.1634 238.097 82.7061C237.091 84.2488 235.648 85.442 233.791 86.2616L240.132 95.5179H233.103L233.116 95.5058Z" fill="currentColor"/>
+    </svg>
+  </a>
+  <div class="nav-meta">
+    <span id="navStep" class="nav-step">Шаг 0/7</span>
+    <span style="color:var(--text-muted)">Web CM Prototype</span>
+  </div>
+</nav>
+<div class="progress"><div id="progressFill" class="progress-fill"></div></div>
+<button id="globalBack" class="global-back hidden" onclick="goBack()" title="Вернуться на предыдущий экран">
+  <span class="arrow">←</span> Назад
+</button>
+
+<div class="app">
+
+  <!-- SCREEN 0: START FORK -->
+  <section class="screen active" data-screen="0">
+    <div class="container">
+      <div class="fork-hero">
+        <h1>Выбери режим создания <span class="accent">playable</span></h1>
+        <p>Три способа под разные задачи: быстрый прототип в браузере, кастомизация готового шаблона или полный Playable AI Creator с экспортом под рекламные сети.</p>
+      </div>
+      <div class="fork-grid">
+
+        <div class="fork-card web" onclick="goTo(1)">
+          <span class="fork-badge">Fastest · Browser</span>
+          <h2>Playable за 60 секунд</h2>
+          <p class="lead">Дай ссылку, видео или скриншот - AI соберёт играбельный тизер прямо в браузере, <b>без скачивания и регистрации</b>.</p>
+          <ul class="fork-list">
+            <li><b>Без регистрации</b> до первого результата</li>
+            <li>Reference: ссылка / видео / скриншоты / описание</li>
+            <li>Базовый <b>HTML5-плейбл</b> за 30-60 секунд</li>
+            <li>Скачивание <b>`index.html`</b> после регистрации</li>
+            <li>Идеально для <b>концептов</b>, тестов идеи, презентаций команде</li>
+          </ul>
+          <p class="fork-fineprint">Ограничения: одно базовое разрешение, без подкладки арта, без адаптации под рекламные сети. Для финальных креативов под рекламу - Desktop App.</p>
+          <button class="fork-cta">Запустить веб-флоу →</button>
+        </div>
+
+        <div class="fork-card templates disabled" onclick="alert('В разработке. Параллельная ветка - онлайн-редактор playable по готовым шаблонам.')">
+          <span class="fork-badge">Templates · Online Editor <span class="coming-soon">Скоро</span></span>
+          <h2>Playable из шаблона</h2>
+          <p class="lead">Выбери шаблон <b>проверенной механики</b> и поменяй ассеты, тексты, цвета и иконки - получи готовый креатив за минуты.</p>
+          <ul class="fork-list">
+            <li><b>Каталог</b> проверенных шаблонов (Color Block, Wheel Spin, Match-3, Runner и др.)</li>
+            <li><b>Online editor</b> - смена ассетов, текста, цветов, аудио</li>
+            <li>Сцены, анимации, привязка к <b>App Store / Google Play URL</b></li>
+            <li><b>Без AI</b> - чистая редактура готовых механик</li>
+            <li>Экспорт <b>`index.html`</b> под рекламные сети</li>
+          </ul>
+          <p class="fork-fineprint">Параллельная ветка. Шаблоны делает дизайнер/разработчик из команды (обсуждалось с Сашей), редактор-флоу - online. Подходит для UA-команд, которым нужно "взять проверенное и адаптировать под бренд".</p>
+          <button class="fork-cta" disabled>В разработке</button>
+        </div>
+
+        <div class="fork-card desktop" onclick="goTo('desktop')">
+          <span class="fork-badge">Full Power · Desktop App</span>
+          <h2>Playable AI Creator</h2>
+          <p class="lead">Полный AI Copilot для playable: AI-генерация арта, адаптация под все сети и встроенная <b>аналитика интеракций</b>.</p>
+          <ul class="fork-list">
+            <li><b>Vibe Code mode</b> для кастомных playable</li>
+            <li><b>Asset Studio</b> - AI-генерация арта под бренд игры</li>
+            <li>Адаптация под <b>все разрешения и форматы</b></li>
+            <li>Экспорт под <b>AppLovin, IronSource, Mintegral, Moloco</b></li>
+            <li><b>Playable Analytics</b> - встроенная аналитика интеракций</li>
+          </ul>
+          <p class="fork-fineprint">Подходит для студий, продакшен-команд, разработчиков и UA-маркетологов с регулярным потоком креативов.</p>
+          <button class="fork-cta">Скачать Code Maestro →</button>
+        </div>
+
+      </div>
+      <p class="fork-foot">Не уверен? <a onclick="goTo(1)">Начни с веба</a> - переключиться на Desktop можно в любой момент.</p>
+    </div>
+  </section>
+
+  <!-- SCREEN 1: HERO + REFERENCE INPUT -->
+  <section class="screen" data-screen="1">
+    <div class="container-narrow">
+      <div class="hero">
+        <h1>Сделай <span class="accent">playable</span> из референса</h1>
+        <p>Вставь ссылку, видео, скриншот или просто опиши идею. AI соберёт первую играбельную версию за минуту.</p>
+      </div>
+
+      <div class="input-tabs">
+        <button class="tab active" data-tab="link" onclick="setTab('link')">🔗 Ссылка</button>
+        <button class="tab" data-tab="video" onclick="setTab('video')">🎬 Видео</button>
+        <button class="tab" data-tab="screens" onclick="setTab('screens')">🖼️ Скриншоты</button>
+        <button class="tab" data-tab="text" onclick="setTab('text')">✏️ Описание</button>
+        <button class="tab" data-tab="spy" onclick="setTab('spy')">🔎 Spy-сервис</button>
+      </div>
+
+      <div class="input-area">
+        <div data-tab-pane="link">
+          <input id="inLink" type="text" placeholder="https://адрес-плейбла.com или ссылка на стор">
+        </div>
+        <div data-tab-pane="video" style="display:none">
+          <input type="text" placeholder="URL видео (YouTube / Vimeo / прямая ссылка) или drag&drop файл">
+          <p style="color:var(--text-muted);font-size:12px;margin-top:8px">Подсказка: чем чётче gameplay loop в видео, тем точнее результат.</p>
+        </div>
+        <div data-tab-pane="screens" style="display:none">
+          <p style="color:var(--text-muted);font-size:13px;margin-bottom:8px">Перетащи до 15 скриншотов. AI разберёт UI и геймплей.</p>
+          <div class="thumbnails">
+            <div class="thumb">+ drop</div>
+            <div class="thumb">scr 1</div>
+            <div class="thumb">scr 2</div>
+            <div class="thumb">scr 3</div>
+          </div>
+        </div>
+        <div data-tab-pane="text" style="display:none">
+          <textarea placeholder="Например: «hyper-casual игра, тапаешь по падающим объектам, набираешь очки за 30 секунд, в конце - end card с кнопкой install»"></textarea>
+        </div>
+        <div data-tab-pane="spy" style="display:none">
+          <input type="text" placeholder="Ссылка из Adheart / AppMagic / SensorTower">
+          <p style="color:var(--text-muted);font-size:12px;margin-top:8px">Поддерживаются: Adheart, AppMagic AdLibrary, SensorTower Creative.</p>
+        </div>
+      </div>
+
+      <p style="color:var(--text-muted);font-size:13px;text-align:center;margin-bottom:20px">
+        💡 Можно комбинировать несколько источников - например, ссылку на стор + 5 скриншотов + описание.
+      </p>
+
+      <div class="btn-row">
+        <button class="btn-back" onclick="goTo(0)">← Назад</button>
+        <button class="btn-primary" onclick="goTo(2)">Дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: CLARIFYING QUESTIONS -->
+  <section class="screen" data-screen="2">
+    <div class="container-narrow">
+      <div class="q-counter" id="qCounter">Вопрос 1 из 3</div>
+
+      <!-- Q1 -->
+      <div class="q-block" data-q="1">
+        <div class="q-step">
+          <h2>Какой жанр?</h2>
+          <p>Чтобы AI выбрал правильную механику и стиль геймплея.</p>
+        </div>
+        <div class="q-grid three">
+          <div class="q-option" onclick="pickQ(1,this)"><span class="q-option-emoji">🎯</span> Hyper-casual</div>
+          <div class="q-option" onclick="pickQ(1,this)"><span class="q-option-emoji">🧩</span> Puzzle / Match-3</div>
+          <div class="q-option" onclick="pickQ(1,this)"><span class="q-option-emoji">🏃</span> Runner</div>
+          <div class="q-option" onclick="pickQ(1,this)"><span class="q-option-emoji">⚔️</span> Action / Arcade</div>
+          <div class="q-option" onclick="pickQ(1,this)"><span class="q-option-emoji">🏗️</span> Build / Merge</div>
+          <div class="q-option" onclick="pickQ(1,this)"><span class="q-option-emoji">🤔</span> Не уверен</div>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q-block" data-q="2" style="display:none">
+        <div class="q-step">
+          <h2>Главная цель плейбла?</h2>
+          <p>На что мы оптимизируем первый прототип.</p>
+        </div>
+        <div class="q-grid">
+          <div class="q-option" onclick="pickQ(2,this)"><span class="q-option-emoji">📱</span> Заинтересовать → install</div>
+          <div class="q-option" onclick="pickQ(2,this)"><span class="q-option-emoji">🎓</span> Объяснить core-механику</div>
+          <div class="q-option" onclick="pickQ(2,this)"><span class="q-option-emoji">⏱️</span> Engagement / удержание</div>
+          <div class="q-option" onclick="pickQ(2,this)"><span class="q-option-emoji">🧪</span> Try-before-buy / тест идеи</div>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-block" data-q="3" style="display:none">
+        <div class="q-step">
+          <h2>Длительность gameplay-loop?</h2>
+          <p>Сколько секунд игрок будет в активной игре до end card.</p>
+        </div>
+        <div class="q-grid three">
+          <div class="q-option" onclick="pickQ(3,this)"><span class="q-option-emoji">⚡</span> 15 секунд</div>
+          <div class="q-option" onclick="pickQ(3,this)"><span class="q-option-emoji">🕐</span> 30 секунд</div>
+          <div class="q-option" onclick="pickQ(3,this)"><span class="q-option-emoji">⏰</span> 60 секунд</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-back" onclick="qBack()">← Назад</button>
+        <button id="qNext" class="btn-primary" onclick="qNext()" disabled>Дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: GENERATION PROGRESS -->
+  <section class="screen" data-screen="3">
+    <div class="container-narrow">
+      <div class="gen-wrap">
+        <div class="gen-spinner">
+          <div class="gen-spinner-ring"></div>
+          <div class="gen-spinner-ring"></div>
+          <div class="gen-spinner-ring"></div>
+        </div>
+        <h2>AI собирает твой playable</h2>
+        <p class="gen-current" id="genCurrent">Анализирую референс...</p>
+
+        <div class="gen-steps" id="genSteps">
+          <div class="gen-step" data-gen="0">
+            <div class="gen-step-icon">1</div>
+            <div class="gen-step-label">Анализирую референс</div>
+          </div>
+          <div class="gen-step" data-gen="1">
+            <div class="gen-step-icon">2</div>
+            <div class="gen-step-label">Понимаю механику и жанр</div>
+          </div>
+          <div class="gen-step" data-gen="2">
+            <div class="gen-step-icon">3</div>
+            <div class="gen-step-label" id="genExtractLabel">Извлекаю ассеты из референса</div>
+          </div>
+          <div class="gen-step" data-gen="3">
+            <div class="gen-step-icon">4</div>
+            <div class="gen-step-label">Собираю gameplay loop</div>
+          </div>
+          <div class="gen-step" data-gen="4">
+            <div class="gen-step-icon">5</div>
+            <div class="gen-step-label">Тестирую и упаковываю</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: PLAYABLE PREVIEW -->
+  <section class="screen" data-screen="4">
+    <div class="container">
+      <div class="preview-head">
+        <h2>Готово! Попробуй <span class="accent">свой playable</span></h2>
+        <p id="previewSub">AI собрал тизер из элементов твоего референса + темы. Тапай по золотым кругам, избегай красных.</p>
+
+        <div class="extracted" id="extracted">
+          <!-- filled by JS based on currentSource -->
+        </div>
+
+        <div class="theme-row" id="themeRow">
+          <span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px;margin-right:4px">Тема:</span>
+          <div class="theme-pill" data-theme="casino" onclick="setTheme('casino')"><span class="theme-dot" style="background:#FFB800"></span>Casino / Slots</div>
+          <div class="theme-pill" data-theme="match3" onclick="setTheme('match3')"><span class="theme-dot" style="background:#E94CB8"></span>Match-3 / Puzzle</div>
+          <div class="theme-pill" data-theme="neon" onclick="setTheme('neon')"><span class="theme-dot" style="background:#00E5FF"></span>Neon Arcade</div>
+          <div class="theme-pill" data-theme="runner" onclick="setTheme('runner')"><span class="theme-dot" style="background:#7DFF6C"></span>Runner</div>
+          <div class="theme-pill" data-theme="kids" onclick="setTheme('kids')"><span class="theme-dot" style="background:#FF8FA8"></span>Kids / Casual</div>
+          <div class="theme-pill" data-theme="geometric" onclick="setTheme('geometric')"><span class="theme-dot" style="background:#A78BF5"></span>Geometric</div>
+        </div>
+        <div class="theme-note">Темы курированы из <b>high-performing playables</b>. AI подобрал тему под твой жанр - можешь сменить, если хочешь.</div>
+      </div>
+      <div class="preview-grid">
+        <div class="preview-game">
+          <div class="game-canvas-wrap">
+            <canvas id="gameCanvas" width="360" height="640"></canvas>
+            <div id="gameOverlay" class="game-overlay">
+              <h3 id="gameOverlayTitle">Готов?</h3>
+              <p id="gameOverlayText">Тапай по золотым кругам. Избегай красных. У тебя 30 секунд.</p>
+              <button onclick="startGame()">Играть</button>
+            </div>
+          </div>
+          <div class="game-stats">
+            <span><b id="gScore">0</b>очков</span>
+            <span><b id="gTime">30</b>сек</span>
+            <span style="color:var(--gold);font-weight:600">🎮 Mock playable</span>
+          </div>
+        </div>
+
+        <div class="preview-actions">
+          <div class="action-card locked" onclick="goTo(5)">
+            <div class="action-icon">⬇️</div>
+            <div class="action-text">
+              <h4>Скачать index.html <span class="lock-badge">Sign Up</span></h4>
+              <p>Готовый одностраничный playable, который можно открыть в любом браузере.</p>
+            </div>
+          </div>
+          <div class="action-card locked" onclick="goTo(5)">
+            <div class="action-icon">✨</div>
+            <div class="action-text">
+              <h4>Доработать playable <span class="lock-badge">Sign Up</span></h4>
+              <p>Текстовый промпт - изменить gameplay, скорость, конец, цели.</p>
+            </div>
+          </div>
+          <div class="action-card" onclick="alert('Mock: ссылка скопирована\n\nhttps://web.code-maestro.com/p/abc123')">
+            <div class="action-icon">🔗</div>
+            <div class="action-text">
+              <h4>Поделиться ссылкой</h4>
+              <p>Бесплатно. Отправь команде, чтобы они поиграли.</p>
+            </div>
+          </div>
+          <div class="action-card" onclick="goTo(1)">
+            <div class="action-icon">🔄</div>
+            <div class="action-text">
+              <h4>Сделать ещё одну версию</h4>
+              <p>Бесплатно. Вернись и попробуй с другим референсом.</p>
+            </div>
+          </div>
+
+          <div class="disclaimer">
+            <b>Это превью.</b> Полная версия с подкладкой арта, адаптацией под все разрешения и интеграцией с рекламными сетями (AppLovin, IronSource, Mintegral) - в Code Maestro Pro.
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row" style="max-width:760px;margin:24px auto 0">
+        <button class="btn-back" onclick="goTo(2)">← Изменить ответы</button>
+        <button class="btn-primary" onclick="goTo(5)">Скачать playable →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: SIGN UP / PAYWALL -->
+  <section class="screen" data-screen="5">
+    <div class="signup-wrap">
+      <h2>Хочешь <span class="accent">скачать или доработать</span> playable?</h2>
+      <p>Зарегистрируйся - дальше можешь итерировать сколько угодно. Бесплатно для личного использования.</p>
+
+      <div class="signup-card">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" placeholder="you@company.com">
+        </div>
+        <div class="field">
+          <label>Пароль</label>
+          <input type="password" placeholder="минимум 8 символов">
+        </div>
+        <button class="signup-btn" onclick="goTo(6)">Создать аккаунт →</button>
+
+        <div class="signup-or">или</div>
+        <button class="oauth-btn" onclick="goTo(6)">
+          <span style="font-size:16px">G</span> Войти через Google
+        </button>
+
+        <div class="benefits">
+          <h4>Что ты получишь</h4>
+          <ul>
+            <li>Скачивание `index.html`</li>
+            <li>Текстовые промпты для итераций</li>
+            <li>Сохранение проектов в личном кабинете</li>
+            <li>Доступ к Web Mode и Desktop Advanced</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:20px">
+        <button class="btn-back" onclick="goTo(4)">← Назад к превью</button>
+        <span style="color:var(--text-muted);font-size:12px">Уже есть аккаунт? <a style="color:var(--gold);cursor:pointer">Войти</a></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: WELCOME -->
+  <section class="screen" data-screen="6">
+    <div class="welcome-wrap">
+      <div class="welcome-icon">🎉</div>
+      <h2>Добро пожаловать в <span class="accent">Code Maestro</span></h2>
+      <p>Твой playable сохранён в личном кабинете. Скачай `index.html` или продолжай дорабатывать в Web Mode.</p>
+
+      <div class="welcome-actions">
+        <div class="welcome-action">
+          <h4>📥 Скачать playable</h4>
+          <p>Готовый `index.html` - открывай в любом браузере или отправь команде.</p>
+          <button onclick="alert('Mock: index.html скачан')">Скачать сейчас</button>
+        </div>
+        <div class="welcome-action">
+          <h4>✨ Продолжить в Web Mode</h4>
+          <p>Текстовый промпт для итераций - меняй gameplay, скорость, цели.</p>
+          <button onclick="alert('Mock: открываем Web Mode editor')">Перейти к редактору</button>
+        </div>
+      </div>
+
+      <div class="benefits" style="background:var(--bg-card);text-align:left;margin-top:24px">
+        <h4>Хочешь больше?</h4>
+        <ul style="list-style:none;padding-left:0">
+          <li style="padding:6px 0 6px 22px;position:relative;color:var(--text);font-size:13px">
+            <span style="position:absolute;left:4px;top:6px;color:var(--violet)">→</span>
+            Адаптация под все разрешения и рекламные сети (AppLovin, IronSource, Mintegral) - в <b style="color:var(--violet-light)">Desktop App</b>.
+          </li>
+          <li style="padding:6px 0 6px 22px;position:relative;color:var(--text);font-size:13px">
+            <span style="position:absolute;left:4px;top:6px;color:var(--violet)">→</span>
+            Подкладка арта, Asset Studio, Vibe Code - в <b style="color:var(--violet-light)">Desktop App</b>.
+          </li>
+        </ul>
+        <button onclick="goTo('desktop')" style="margin-top:14px;padding:10px 20px;background:var(--violet);color:#fff;border-radius:8px;font-size:13px;font-family:'Inter';font-weight:600">Скачать Desktop App</button>
+      </div>
+
+      <div class="btn-row" style="margin-top:24px;justify-content:center">
+        <button class="btn-back" onclick="goTo(0)">↺ Начать сначала</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN DESKTOP: STUB -->
+  <section class="screen" data-screen="desktop">
+    <div class="desktop-wrap">
+      <h2>Скачай <span class="accent">Code Maestro</span></h2>
+      <p>Полный AI Copilot для playable creation. Доступен на macOS, Windows и Linux.</p>
+
+      <div class="desktop-os">
+        <button class="primary" onclick="alert('Mock: загрузка macOS-билда')">⌘ macOS (.dmg)</button>
+        <button onclick="alert('Mock: загрузка Windows-билда')">⊞ Windows (.exe)</button>
+        <button onclick="alert('Mock: загрузка Linux-билда')">⊻ Linux (.AppImage)</button>
+      </div>
+      <p style="color:var(--text-muted);font-size:12px;margin-bottom:24px">Версия 2.0 · бесплатный trial 14 дней · далее от $39/мес</p>
+
+      <div class="desktop-features">
+        <div class="desktop-feature">
+          <h4>Vibe Code Mode</h4>
+          <p>Промпт → HTML → Ad Network. Кастомные playable без кода.</p>
+        </div>
+        <div class="desktop-feature">
+          <h4>Asset Studio</h4>
+          <p>AI-генерация арта под бренд игры - персонажи, фоны, иконки в едином стиле.</p>
+        </div>
+        <div class="desktop-feature">
+          <h4>Multi-Resolution</h4>
+          <p>Автоматическая адаптация под все требуемые разрешения и форматы рекламных сетей.</p>
+        </div>
+        <div class="desktop-feature">
+          <h4>Multi-Network Export</h4>
+          <p>Адаптация под AppLovin, IronSource, Mintegral, Moloco, Google.</p>
+        </div>
+        <div class="desktop-feature">
+          <h4>Playable Analytics</h4>
+          <p>Встроенная аналитика интеракций внутри playable - tap-rate, gameplay drop-off, end-card CTR.</p>
+        </div>
+        <div class="desktop-feature">
+          <h4>Brand Consistency</h4>
+          <p>Загрузка своего brand kit - шрифты, цвета, лого. AI генерирует ассеты в едином стиле.</p>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:30px;justify-content:center">
+        <button class="btn-back" onclick="goTo(0)">← Вернуться к выбору</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const totalSteps = 7;
+let currentQ = 1;
+const qAnswers = {1:null,2:null,3:null};
+let navHistory = [];      // stack of previously visited screens
+let currentScreen = 0;
+let suppressHistory = false; // when true, goTo() won't push to history (used by goBack)
+
+function goTo(screen){
+  // history bookkeeping
+  if(!suppressHistory && currentScreen !== screen){
+    navHistory.push(currentScreen);
+  }
+  suppressHistory = false;
+  currentScreen = screen;
+
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const target = document.querySelector(`[data-screen="${screen}"]`);
+  if(target){target.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+  // progress + nav
+  const navStep = document.getElementById('navStep');
+  const progressFill = document.getElementById('progressFill');
+  if(typeof screen==='number'){
+    navStep.textContent = `Шаг ${screen}/${totalSteps-1}`;
+    navStep.classList.toggle('active', screen>0);
+    progressFill.style.width = `${(screen/(totalSteps-1))*100}%`;
+  }else{
+    navStep.textContent='Desktop';
+    progressFill.style.width='0%';
+  }
+  // global back button - hide on first screen, show otherwise
+  const gb = document.getElementById('globalBack');
+  if(screen===0 && navHistory.length===0){gb.classList.add('hidden');}
+  else{gb.classList.remove('hidden');}
+  // start gen on screen 3
+  if(screen===3) runGeneration();
+  // reset Q on entering screen 2
+  if(screen===2){currentQ=1;showQ(1);}
+  // start game when entering preview
+  if(screen===4){
+    pickThemeFromGenre();   // apply theme from chosen genre
+    renderExtracted();      // render source-aware extraction demo
+    resetGameOverlay();
+  }
+}
+
+function goBack(){
+  if(navHistory.length===0){return;}
+  const prev = navHistory.pop();
+  suppressHistory = true;
+  goTo(prev);
+}
+
+/* TABS - track which input source the user picked */
+let currentSource = 'link';
+function setTab(tab){
+  currentSource = tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===tab));
+  document.querySelectorAll('[data-tab-pane]').forEach(p=>{
+    p.style.display = (p.dataset.tabPane===tab)?'block':'none';
+  });
+}
+
+/* QUESTIONS */
+function pickQ(qNum, el){
+  document.querySelectorAll(`.q-block[data-q="${qNum}"] .q-option`).forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  qAnswers[qNum] = el.textContent.trim();
+  document.getElementById('qNext').disabled = false;
+}
+function showQ(n){
+  document.querySelectorAll('.q-block').forEach(b=>b.style.display='none');
+  document.querySelector(`.q-block[data-q="${n}"]`).style.display='block';
+  document.getElementById('qCounter').textContent = `Вопрос ${n} из 3`;
+  document.getElementById('qNext').disabled = !qAnswers[n];
+}
+function qNext(){
+  if(currentQ<3){currentQ++;showQ(currentQ);}
+  else{goTo(3);}
+}
+function qBack(){
+  if(currentQ>1){currentQ--;showQ(currentQ);}
+  else{goTo(1);}
+}
+
+/* GENERATION - 5 stages, extraction stage source-aware */
+const EXTRACT_STAGE_BY_SOURCE = {
+  link:    {label:'Качаю иконку и скриншоты из стора', current:'Качаю marketing-ассеты из App Store...'},
+  video:   {label:'Извлекаю keyframes из видео',       current:'FFmpeg вытаскивает 8 ключевых кадров...'},
+  screens: {label:'Извлекаю спрайты и палитру',         current:'rembg делает background removal...'},
+  text:    {label:'Подбираю ассеты из библиотеки тем',  current:'Классифицирую жанр и матчу темы...'},
+  spy:     {label:'Парсю playable и достаю ассеты',     current:'Распаковываю ZIP, читаю HTML/JS...'},
+};
+function getGenStages(){
+  const ex = EXTRACT_STAGE_BY_SOURCE[currentSource] || EXTRACT_STAGE_BY_SOURCE.link;
+  return [
+    'Анализирую референс...',
+    'Понимаю механику и жанр...',
+    ex.current,
+    'Собираю gameplay loop...',
+    'Тестирую и упаковываю...',
+  ];
+}
+let genTimer = null;
+function runGeneration(){
+  // update extract step label per source
+  const ex = EXTRACT_STAGE_BY_SOURCE[currentSource] || EXTRACT_STAGE_BY_SOURCE.link;
+  const labelEl = document.getElementById('genExtractLabel');
+  if(labelEl) labelEl.textContent = ex.label;
+  // reset
+  document.querySelectorAll('.gen-step').forEach(s=>{s.classList.remove('active','done')});
+  const stages = getGenStages();
+  let i = 0;
+  document.getElementById('genCurrent').textContent = stages[0];
+  document.querySelector(`.gen-step[data-gen="0"]`).classList.add('active');
+  if(genTimer) clearInterval(genTimer);
+  genTimer = setInterval(()=>{
+    document.querySelector(`.gen-step[data-gen="${i}"]`).classList.remove('active');
+    document.querySelector(`.gen-step[data-gen="${i}"]`).classList.add('done');
+    i++;
+    if(i>=stages.length){
+      clearInterval(genTimer);
+      setTimeout(()=>goTo(4), 500);
+      return;
+    }
+    document.getElementById('genCurrent').textContent = stages[i];
+    document.querySelector(`.gen-step[data-gen="${i}"]`).classList.add('active');
+  }, 1800);
+}
+
+/* MOCK ASSETS for source-aware extraction demo
+ * In production these come from real extraction (App Store scraping,
+ * background removal via rembg, FFmpeg keyframes, etc).
+ * Here they're inline SVG mocks for a fictitious match-3 game "Crystal Crush"
+ * so the prototype looks plausible even with no real AI in the loop.
+ */
+
+// Reusable SVG building blocks for the "extracted" demo
+const SVG_APP_ICON = `
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="aig" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8E44E0"/>
+      <stop offset="1" stop-color="#3A1571"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#aig)"/>
+  <polygon points="22,16 30,28 22,40 14,28" fill="#FFD45A" stroke="#A37306" stroke-width="1.2"/>
+  <polygon points="44,18 51,28 44,38 37,28" fill="#FF6FB8" stroke="#A03050" stroke-width="1.2"/>
+  <polygon points="33,34 41,44 33,54 25,44" fill="#7DFFFF" stroke="#0066AA" stroke-width="1.2"/>
+</svg>`;
+
+const SVG_PHONE_SCREEN_1 = `
+<svg viewBox="0 0 90 160" xmlns="http://www.w3.org/2000/svg">
+  <rect width="90" height="160" fill="#2A1247"/>
+  <rect x="6" y="8" width="78" height="14" rx="4" fill="rgba(255,255,255,0.08)"/>
+  <text x="45" y="18" font-size="7" font-family="Inter" fill="#fff" text-anchor="middle" font-weight="700">LEVEL 24</text>
+  <g transform="translate(8,30)">
+    <rect width="18" height="18" rx="3" fill="#FFD45A"/><rect x="20" width="18" height="18" rx="3" fill="#FF6FB8"/>
+    <rect x="40" width="18" height="18" rx="3" fill="#7DFFFF"/><rect x="60" width="18" height="18" rx="3" fill="#FFD45A"/>
+    <rect y="20" width="18" height="18" rx="3" fill="#7DFFFF"/><rect x="20" y="20" width="18" height="18" rx="3" fill="#FFD45A"/>
+    <rect x="40" y="20" width="18" height="18" rx="3" fill="#FF6FB8"/><rect x="60" y="20" width="18" height="18" rx="3" fill="#7DFFFF"/>
+    <rect y="40" width="18" height="18" rx="3" fill="#FF6FB8"/><rect x="20" y="40" width="18" height="18" rx="3" fill="#7DFFFF"/>
+    <rect x="40" y="40" width="18" height="18" rx="3" fill="#FFD45A"/><rect x="60" y="40" width="18" height="18" rx="3" fill="#FF6FB8"/>
+    <rect y="60" width="18" height="18" rx="3" fill="#FFD45A"/><rect x="20" y="60" width="18" height="18" rx="3" fill="#FF6FB8"/>
+    <rect x="40" y="60" width="18" height="18" rx="3" fill="#7DFFFF"/><rect x="60" y="60" width="18" height="18" rx="3" fill="#FFD45A"/>
+  </g>
+  <rect x="14" y="135" width="62" height="14" rx="7" fill="#E94CB8"/>
+  <text x="45" y="145" font-size="7" font-family="Inter" fill="#fff" text-anchor="middle" font-weight="700">PLAY NOW</text>
+</svg>`;
+
+const SVG_PHONE_SCREEN_2 = `
+<svg viewBox="0 0 90 160" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg2" cx="0.5" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#5A1F8E"/>
+      <stop offset="1" stop-color="#1A0833"/>
+    </radialGradient>
+  </defs>
+  <rect width="90" height="160" fill="url(#bg2)"/>
+  <text x="45" y="44" font-size="14" font-family="Inter" font-weight="800" fill="#FFD45A" text-anchor="middle">CRYSTAL</text>
+  <text x="45" y="58" font-size="14" font-family="Inter" font-weight="800" fill="#7DFFFF" text-anchor="middle">CRUSH</text>
+  <polygon points="45,80 58,98 45,116 32,98" fill="#FF6FB8" stroke="#A03050" stroke-width="1.5"/>
+  <polygon points="20,72 28,82 20,92 12,82" fill="#FFD45A" stroke="#A37306"/>
+  <polygon points="70,72 78,82 70,92 62,82" fill="#7DFFFF" stroke="#0066AA"/>
+  <rect x="14" y="135" width="62" height="14" rx="7" fill="#E94CB8"/>
+  <text x="45" y="145" font-size="7" font-family="Inter" fill="#fff" text-anchor="middle" font-weight="700">DOWNLOAD</text>
+</svg>`;
+
+const SVG_VIDEO_FRAME = `
+<svg viewBox="0 0 90 160" xmlns="http://www.w3.org/2000/svg">
+  <rect width="90" height="160" fill="#1A0833"/>
+  <g transform="translate(8,30)">
+    <rect width="18" height="18" rx="3" fill="#FFD45A" opacity="0.85"/><rect x="20" width="18" height="18" rx="3" fill="#FF6FB8" opacity="0.85"/>
+    <rect x="40" width="18" height="18" rx="3" fill="#7DFFFF" opacity="0.85"/><rect x="60" width="18" height="18" rx="3" fill="#FFD45A" opacity="0.85"/>
+    <rect y="20" width="18" height="18" rx="3" fill="#7DFFFF" opacity="0.85"/><rect x="20" y="20" width="18" height="18" rx="3" fill="#FFD45A" opacity="0.85"/>
+  </g>
+  <circle cx="45" cy="80" r="14" fill="rgba(255,255,255,0.85)"/>
+  <polygon points="40,72 40,88 54,80" fill="#2A1247"/>
+  <text x="45" y="118" font-size="6" font-family="Inter" fill="#7DFFFF" text-anchor="middle" font-weight="700">0:14 / 0:30</text>
+  <rect x="6" y="148" width="78" height="2" rx="1" fill="rgba(255,255,255,0.2)"/>
+  <rect x="6" y="148" width="36" height="2" rx="1" fill="#FFD45A"/>
+</svg>`;
+
+const SVG_HERO_SPRITE = `
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="hg" cx="0.4" cy="0.3" r="0.7">
+      <stop offset="0" stop-color="#FFB0E0"/>
+      <stop offset="0.6" stop-color="#FF6FB8"/>
+      <stop offset="1" stop-color="#A03050"/>
+    </radialGradient>
+  </defs>
+  <polygon points="32,8 52,32 32,56 12,32" fill="url(#hg)" stroke="#5A1F2E" stroke-width="2"/>
+  <polygon points="32,8 42,22 32,32 22,22" fill="rgba(255,255,255,0.35)"/>
+</svg>`;
+
+const SVG_BG_FRAME = `
+<svg viewBox="0 0 90 160" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgr" cx="0.5" cy="0.5" r="0.75">
+      <stop offset="0" stop-color="#5A1F8E"/>
+      <stop offset="1" stop-color="#0F051F"/>
+    </radialGradient>
+  </defs>
+  <rect width="90" height="160" fill="url(#bgr)"/>
+  <circle cx="20" cy="40" r="3" fill="rgba(255,255,255,0.3)"/>
+  <circle cx="65" cy="60" r="2" fill="rgba(255,255,255,0.4)"/>
+  <circle cx="40" cy="100" r="2.5" fill="rgba(255,255,255,0.3)"/>
+  <circle cx="75" cy="120" r="2" fill="rgba(255,255,255,0.4)"/>
+  <circle cx="15" cy="130" r="3" fill="rgba(255,255,255,0.25)"/>
+</svg>`;
+
+const SVG_PLAYABLE_PARSED = `
+<svg viewBox="0 0 90 160" xmlns="http://www.w3.org/2000/svg">
+  <rect width="90" height="160" fill="#0F051F"/>
+  <rect x="4" y="4" width="82" height="152" fill="none" stroke="#7DFFFF" stroke-width="0.5" stroke-dasharray="2 2"/>
+  <text x="6" y="14" font-size="5" font-family="monospace" fill="#7DFFFF" opacity="0.7">index.html</text>
+  <text x="6" y="22" font-size="4" font-family="monospace" fill="rgba(125,255,255,0.5)">&lt;canvas id="g"&gt;</text>
+  <text x="6" y="29" font-size="4" font-family="monospace" fill="rgba(125,255,255,0.5)">&lt;script&gt;</text>
+  <g transform="translate(20,50)">
+    <polygon points="25,0 38,15 25,30 12,15" fill="#FF6FB8"/>
+    <polygon points="0,18 8,28 0,38 -8,28" fill="#FFD45A"/>
+    <polygon points="50,18 58,28 50,38 42,28" fill="#7DFFFF"/>
+  </g>
+  <rect x="20" y="120" width="50" height="12" rx="6" fill="#E94CB8"/>
+  <text x="45" y="129" font-size="6" font-family="Inter" fill="#fff" text-anchor="middle" font-weight="700">TAP HERE</text>
+</svg>`;
+
+const SVG_LIBRARY_TILE = `
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+  <rect width="64" height="64" rx="10" fill="#2A1247"/>
+  <polygon points="32,12 48,32 32,52 16,32" fill="#FF6FB8" stroke="#A03050" stroke-width="1.5"/>
+  <text x="32" y="36" font-size="14" font-family="Inter" font-weight="800" fill="#fff" text-anchor="middle">★</text>
+</svg>`;
+
+const PALETTE = ['#FFD45A','#FF6FB8','#7DFFFF','#5A1F8E','#0F051F'];
+function paletteSwatchHTML(){
+  return PALETTE.map(c=>`<div class="swatch-cell" style="background:${c}"></div>`).join('');
+}
+
+const SOURCE_MOCKS = {
+  link: {
+    icon:'🔗',
+    label:'Из App Store ссылки',
+    sub:'Crystal Crush · Match-3 · 4.6★',
+    cost:'<b>$0</b> · HTTP-скрейпинг (app-store-scraper)',
+    note:'Это <b>официальные marketing assets</b> из стора - готовые, профессиональные. Бесплатно для нас, выглядит как настоящая твоя игра.',
+    items:[
+      {name:'<b>Иконка</b> приложения', svg:SVG_APP_ICON, thumbCls:'icon-thumb'},
+      {name:'<b>Скриншот 1</b> из стора', svg:SVG_PHONE_SCREEN_1},
+      {name:'<b>Скриншот 2</b> из стора', svg:SVG_PHONE_SCREEN_2},
+      {name:'Кадр из <b>preview video</b>', svg:SVG_VIDEO_FRAME},
+      {name:'<b>Brand-палитра</b>', swatches:true},
+    ],
+  },
+  video: {
+    icon:'🎬',
+    label:'Из видео-референса',
+    sub:'30 сек видео gameplay · 8 keyframes',
+    cost:'<b>$0.025-0.05</b> · FFmpeg + rembg',
+    note:'AI вытащил <b>8 ключевых кадров</b> через FFmpeg, потом обработал каждый как screenshot. Стоимость складывается из 8 операций background removal.',
+    items:[
+      {name:'<b>Кадр 1</b> · gameplay', svg:SVG_PHONE_SCREEN_1},
+      {name:'<b>Кадр 2</b> · victory', svg:SVG_PHONE_SCREEN_2},
+      {name:'<b>Кадр 3</b> · end-card', svg:SVG_VIDEO_FRAME},
+      {name:'Извлечён <b>hero-спрайт</b>', svg:SVG_HERO_SPRITE, thumbCls:'icon-thumb'},
+      {name:'<b>Палитра</b>', swatches:true},
+    ],
+  },
+  screens: {
+    icon:'🖼️',
+    label:'Из 3 скриншотов',
+    sub:'background removal + palette extraction',
+    cost:'<b>$0.005-0.015</b> · rembg open source',
+    note:'AI обработал твои скриншоты на наших серверах (rembg). На каждый кадр - background removal. <b>Палитра - бесплатно</b>, выделение спрайтов - копейки.',
+    items:[
+      {name:'<b>Скриншот 1</b> (твой)', svg:SVG_PHONE_SCREEN_1},
+      {name:'<b>Скриншот 2</b> (твой)', svg:SVG_PHONE_SCREEN_2},
+      {name:'Извлечён <b>hero</b>', svg:SVG_HERO_SPRITE, thumbCls:'icon-thumb'},
+      {name:'Извлечён <b>фон</b>', svg:SVG_BG_FRAME},
+      {name:'<b>Палитра</b>', swatches:true},
+    ],
+  },
+  text: {
+    icon:'✏️',
+    label:'Из описания текстом',
+    sub:'AI подобрал ассеты из библиотеки тем',
+    cost:'<b>$0</b> · keyword matching + theme library',
+    note:'Из описания <b>не извлечь арт</b> - вместо этого AI подобрал ассеты из нашей курированной библиотеки тем (best-performing playables). Юзер может сменить тему.',
+    items:[
+      {name:'Шаблон <b>"Crystal Crush"</b>', svg:SVG_LIBRARY_TILE, thumbCls:'icon-thumb'},
+      {name:'Hero из <b>библиотеки</b>', svg:SVG_HERO_SPRITE, thumbCls:'icon-thumb'},
+      {name:'Фон из <b>библиотеки</b>', svg:SVG_BG_FRAME},
+      {name:'Шаблон <b>screenshot</b>', svg:SVG_PHONE_SCREEN_2},
+      {name:'<b>Палитра</b> темы', swatches:true},
+    ],
+  },
+  spy: {
+    icon:'🔎',
+    label:'Из spy-сервиса',
+    sub:'распарсен playable как ZIP',
+    cost:'<b>$0</b> · download + HTML/JS parsing',
+    note:'AI скачал <b>исходный playable</b> и разобрал его на компоненты. Мы видим всё как у конкурента - но используем только для <b>понимания механики</b>, не как production-ассеты.',
+    items:[
+      {name:'<b>Playable</b> (распарсен)', svg:SVG_PLAYABLE_PARSED},
+      {name:'Извлечён <b>hero</b>', svg:SVG_HERO_SPRITE, thumbCls:'icon-thumb'},
+      {name:'<b>Скриншот</b> из gameplay', svg:SVG_PHONE_SCREEN_1},
+      {name:'<b>Фон</b>', svg:SVG_BG_FRAME},
+      {name:'<b>Палитра</b>', swatches:true},
+    ],
+  },
+};
+
+function renderExtracted(){
+  const m = SOURCE_MOCKS[currentSource] || SOURCE_MOCKS.link;
+  const itemsHTML = m.items.map(it=>{
+    let body;
+    if(it.swatches){
+      body = `<div class="extracted-thumb swatch-thumb">${paletteSwatchHTML()}</div>`;
+    }else{
+      body = `<div class="extracted-thumb ${it.thumbCls||''}">${it.svg}</div>`;
+    }
+    return `
+      <div class="extracted-item">
+        ${body}
+        <div class="extracted-name">${it.name}</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('extracted').innerHTML = `
+    <div class="extracted-head">
+      <div class="extracted-source">
+        <span class="source-icon">${m.icon}</span>
+        <span class="extracted-source-text">${m.label}</span>
+      </div>
+      <div class="extracted-source-sub">${m.sub}</div>
+    </div>
+    <div class="extracted-grid">${itemsHTML}</div>
+    <div class="extracted-note">${m.note}</div>
+  `;
+}
+
+/* THEMES (curated, no AI generation) */
+const THEMES = {
+  casino:{
+    name:'Casino / Slots',
+    bg:['#3A0F1E','#5A1A2E'],
+    grid:'rgba(255,184,0,0.08)',
+    good:{outer:'#7a4f06',inner:'#FFD45A',ring:'#FFE28A',shape:'coin',glyph:'$'},
+    bad:{outer:'#3a0a14',inner:'#FF6B6B',ring:'#FF96AA',shape:'circle',glyph:'×'},
+    particle:'#FFB800',
+    label:'Casino-стиль: монеты, золотые блики, тёмный бордовый фон.',
+  },
+  match3:{
+    name:'Match-3 / Puzzle',
+    bg:['#2A1247','#4A1F73'],
+    grid:'rgba(233,76,184,0.08)',
+    good:{outer:'#5e1a6e',inner:'#E94CB8',ring:'#FFB0E0',shape:'gem',glyph:'◆'},
+    bad:{outer:'#3a0a14',inner:'#FF5A78',ring:'#FF96AA',shape:'gem',glyph:'×'},
+    particle:'#E94CB8',
+    label:'Match-3 стиль: гранёные кристаллы, насыщенные пурпурные тона.',
+  },
+  neon:{
+    name:'Neon Arcade',
+    bg:['#020314','#0A0F2E'],
+    grid:'rgba(0,229,255,0.10)',
+    good:{outer:'#005566',inner:'#00E5FF',ring:'#7DFFFF',shape:'square',glyph:'+'},
+    bad:{outer:'#5a0014',inner:'#FF0066',ring:'#FF66AA',shape:'square',glyph:'×'},
+    particle:'#00E5FF',
+    label:'Neon-аркада: cyan/magenta на чёрном, ретро-стиль.',
+  },
+  runner:{
+    name:'Runner',
+    bg:['#0a2818','#0f3d24'],
+    grid:'rgba(125,255,108,0.07)',
+    good:{outer:'#1a5e2d',inner:'#7DFF6C',ring:'#C7FFB8',shape:'circle',glyph:'★'},
+    bad:{outer:'#3a1a14',inner:'#FF7A5E',ring:'#FFB096',shape:'triangle',glyph:'×'},
+    particle:'#7DFF6C',
+    label:'Runner-стиль: тёмно-зелёный фон, яркие препятствия.',
+  },
+  kids:{
+    name:'Kids / Casual',
+    bg:['#FFF4E5','#FFE0B5'],
+    grid:'rgba(0,0,0,0.04)',
+    good:{outer:'#D17B00',inner:'#FFB347',ring:'#FFD699',shape:'star',glyph:'★'},
+    bad:{outer:'#A03050',inner:'#FF8FA8',ring:'#FFC2CC',shape:'circle',glyph:'×'},
+    particle:'#FFB347',
+    label:'Casual-стиль для детей: мягкие пастели, скруглённые формы.',
+  },
+  geometric:{
+    name:'Geometric',
+    bg:['#0d1020','#171a30'],
+    grid:'rgba(255,255,255,0.04)',
+    good:{outer:'#a37306',inner:'#ffd45a',ring:'#ffe28a',shape:'circle',glyph:'+'},
+    bad:{outer:'#7a0a1f',inner:'#ff5a78',ring:'#ff96aa',shape:'circle',glyph:'×'},
+    particle:'#FCBC16',
+    label:'Базовый стиль: чистая геометрия, без декора. Universal fallback.',
+  },
+};
+const GENRE_TO_THEME = {
+  'Hyper-casual':'kids',
+  'Puzzle / Match-3':'match3',
+  'Runner':'runner',
+  'Action / Arcade':'neon',
+  'Build / Merge':'casino',
+  'Не уверен':'geometric',
+};
+let currentTheme = 'geometric';
+function setTheme(themeKey){
+  if(!THEMES[themeKey]) return;
+  currentTheme = themeKey;
+  document.querySelectorAll('.theme-pill').forEach(p=>{
+    p.classList.toggle('active', p.dataset.theme===themeKey);
+  });
+  const note = document.querySelector('.theme-note');
+  if(note){note.innerHTML = `Тема <b>${THEMES[themeKey].name}</b>: ${THEMES[themeKey].label}`;}
+  if(game.active){/* mid-game: just redraw on next frame */}
+  else{drawIdle();}
+}
+function pickThemeFromGenre(){
+  const g = qAnswers[1];
+  const themeKey = GENRE_TO_THEME[g] || 'geometric';
+  setTheme(themeKey);
+}
+
+/* GAME (mock playable) */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+let game = {
+  active:false, score:0, time:30, targets:[], lastSpawn:0,
+  startTime:0, animId:null, particles:[],
+};
+function resetGameOverlay(){
+  document.getElementById('gameOverlay').classList.remove('hidden');
+  document.getElementById('gameOverlayTitle').textContent='Готов?';
+  document.getElementById('gameOverlayText').textContent='Тапай по золотым кругам. Избегай красных. У тебя 30 секунд.';
+  document.getElementById('gameOverlay').querySelector('button').textContent='Играть';
+  document.getElementById('gameOverlay').querySelector('button').onclick = startGame;
+  document.getElementById('gScore').textContent='0';
+  document.getElementById('gTime').textContent='30';
+  game.active=false; game.score=0; game.time=30; game.targets=[];
+  // draw idle bg
+  drawIdle();
+}
+function paintBg(){
+  const t = THEMES[currentTheme];
+  const grad = ctx.createLinearGradient(0,0,0,canvas.height);
+  grad.addColorStop(0, t.bg[0]);
+  grad.addColorStop(1, t.bg[1]);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  // grid
+  ctx.strokeStyle = t.grid;
+  ctx.lineWidth = 1;
+  for(let x=0;x<canvas.width;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();}
+  for(let y=0;y<canvas.height;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.height,y);ctx.stroke();}
+}
+function drawShape(t, x, y, r, kind, glyph){
+  const grad = ctx.createRadialGradient(x,y,4,x,y,r);
+  grad.addColorStop(0, t.inner);
+  grad.addColorStop(1, t.outer);
+  ctx.fillStyle = grad;
+  ctx.strokeStyle = t.ring;
+  ctx.lineWidth = 2;
+  switch(kind){
+    case 'square':
+      ctx.beginPath();ctx.roundRect(x-r,y-r,r*2,r*2,r*0.25);ctx.fill();ctx.stroke();
+      break;
+    case 'gem':
+      ctx.beginPath();
+      ctx.moveTo(x,y-r);ctx.lineTo(x+r*0.85,y-r*0.2);
+      ctx.lineTo(x+r*0.6,y+r);ctx.lineTo(x-r*0.6,y+r);
+      ctx.lineTo(x-r*0.85,y-r*0.2);ctx.closePath();
+      ctx.fill();ctx.stroke();
+      break;
+    case 'star':
+      ctx.beginPath();
+      for(let i=0;i<10;i++){
+        const ang = -Math.PI/2 + i*Math.PI/5;
+        const rad = i%2===0 ? r : r*0.5;
+        const px = x + Math.cos(ang)*rad;
+        const py = y + Math.sin(ang)*rad;
+        if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.closePath();ctx.fill();ctx.stroke();
+      break;
+    case 'triangle':
+      ctx.beginPath();
+      ctx.moveTo(x, y-r);
+      ctx.lineTo(x+r*0.95, y+r*0.7);
+      ctx.lineTo(x-r*0.95, y+r*0.7);
+      ctx.closePath();ctx.fill();ctx.stroke();
+      break;
+    case 'coin':
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+      // coin inner ring
+      ctx.beginPath();ctx.arc(x,y,r*0.7,0,Math.PI*2);
+      ctx.strokeStyle = t.ring;ctx.lineWidth = 1.5;ctx.stroke();
+      break;
+    case 'circle':
+    default:
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
+  // glyph
+  const lightBg = currentTheme==='kids';
+  ctx.fillStyle = lightBg ? '#fff' : '#000';
+  ctx.font = 'bold 14px Inter';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(glyph, x, y);
+}
+function drawIdle(){
+  paintBg();
+  const t = THEMES[currentTheme];
+  // sample shapes for theme preview
+  drawShape(t.good, 180, 280, 36, t.good.shape, t.good.glyph);
+  drawShape(t.bad, 90, 440, 26, t.bad.shape, t.bad.glyph);
+  drawShape(t.good, 270, 460, 24, t.good.shape, t.good.glyph);
+  drawShape(t.good, 110, 200, 20, t.good.shape, t.good.glyph);
+  // theme name
+  const lightBg = currentTheme==='kids';
+  ctx.fillStyle = lightBg ? 'rgba(15,18,25,0.4)' : 'rgba(250,250,250,0.45)';
+  ctx.font = '12px Inter';
+  ctx.textAlign = 'center';
+  ctx.fillText(`Theme · ${t.name}`, canvas.width/2, canvas.height-20);
+}
+function startGame(){
+  document.getElementById('gameOverlay').classList.add('hidden');
+  game.active=true; game.score=0; game.time=30; game.targets=[]; game.particles=[];
+  game.startTime=Date.now(); game.lastSpawn=Date.now();
+  document.getElementById('gScore').textContent='0';
+  document.getElementById('gTime').textContent='30';
+  loop();
+}
+function spawnTarget(){
+  const isBad = Math.random() < 0.28;
+  game.targets.push({
+    x: 30 + Math.random()*(canvas.width-60),
+    y: -30,
+    r: 22 + Math.random()*10,
+    bad: isBad,
+    vy: 1.2 + Math.random()*1.4,
+    born: Date.now(),
+  });
+}
+function loop(){
+  if(!game.active) return;
+  const now = Date.now();
+  const t = THEMES[currentTheme];
+  const lightBg = currentTheme==='kids';
+  game.time = Math.max(0, 30 - Math.floor((now-game.startTime)/1000));
+  document.getElementById('gTime').textContent = game.time;
+  if(now - game.lastSpawn > 600 - Math.min(300, (now-game.startTime)/100)){
+    spawnTarget();
+    game.lastSpawn = now;
+  }
+  // bg
+  paintBg();
+  // targets
+  game.targets.forEach(tgt=>{
+    tgt.y += tgt.vy;
+    const cfg = tgt.bad ? t.bad : t.good;
+    drawShape(cfg, tgt.x, tgt.y, tgt.r, cfg.shape, cfg.glyph);
+  });
+  // particles
+  game.particles.forEach(p=>{
+    p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.life -= 1;
+    ctx.globalAlpha = Math.max(0, p.life/30);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  // remove off-screen
+  game.targets = game.targets.filter(tg=>tg.y < canvas.height + 40);
+  game.particles = game.particles.filter(p=>p.life>0);
+  // HUD
+  ctx.fillStyle = lightBg ? 'rgba(15,18,25,0.85)' : 'rgba(250,250,250,0.85)';
+  ctx.font='bold 14px Inter';ctx.textAlign='left';
+  ctx.fillText(`SCORE ${game.score}`, 14, 22);
+  ctx.textAlign='right';
+  if(game.time<10){
+    ctx.fillStyle = lightBg ? '#A03050' : '#ff5a78';
+  }
+  ctx.fillText(`${game.time}s`, canvas.width-14, 22);
+
+  if(game.time<=0){endGame();return;}
+  game.animId = requestAnimationFrame(loop);
+}
+function spawnParticles(x,y,color){
+  for(let i=0;i<12;i++){
+    const ang = Math.random()*Math.PI*2;
+    const sp = 1.5 + Math.random()*3;
+    game.particles.push({
+      x,y,
+      vx: Math.cos(ang)*sp,
+      vy: Math.sin(ang)*sp - 1,
+      r: 2 + Math.random()*2,
+      color,
+      life: 22 + Math.random()*8,
+    });
+  }
+}
+function endGame(){
+  game.active=false;
+  cancelAnimationFrame(game.animId);
+  const overlay = document.getElementById('gameOverlay');
+  overlay.classList.remove('hidden');
+  document.getElementById('gameOverlayTitle').textContent = `Score: ${game.score}`;
+  document.getElementById('gameOverlayText').textContent = game.score>=5
+    ? 'Неплохо. Похоже на playable, который точно тестируется на сетях.'
+    : 'Можно лучше. Доработай в Web Mode или попробуй другой референс.';
+  overlay.querySelector('button').textContent = 'Сыграть ещё раз';
+  overlay.querySelector('button').onclick = startGame;
+}
+canvas.addEventListener('click', e=>{
+  if(!game.active) return;
+  const rect = canvas.getBoundingClientRect();
+  const sx = canvas.width/rect.width;
+  const sy = canvas.height/rect.height;
+  const cx = (e.clientX - rect.left) * sx;
+  const cy = (e.clientY - rect.top) * sy;
+  const theme = THEMES[currentTheme];
+  for(let i=game.targets.length-1;i>=0;i--){
+    const t = game.targets[i];
+    const d = Math.hypot(cx - t.x, cy - t.y);
+    if(d < t.r){
+      if(t.bad){
+        game.score = Math.max(0, game.score-2);
+        spawnParticles(t.x, t.y, theme.bad.inner);
+      }else{
+        game.score += 1;
+        spawnParticles(t.x, t.y, theme.particle);
+      }
+      document.getElementById('gScore').textContent = game.score;
+      game.targets.splice(i,1);
+      break;
+    }
+  }
+});
+
+// init
+drawIdle();
+</script>
+</body>
+</html>
